@@ -1,0 +1,56 @@
+
+
+  █ THRESHOLDS 
+
+    checks{name:GET /orders}
+    ✗ 'rate>0.99' rate=70.16%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    http_req_duration{name:GET /orders}
+    ✓ 'p(95)<=400' p(95)=51.71ms
+
+    http_req_failed{name:GET /orders}
+    ✗ 'rate<0.01' rate=29.83%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3756   126.028044/s
+    checks_succeeded...: 70.18% 2636 out of 3756
+    checks_failed......: 29.81% 1120 out of 3756
+
+    ✓ API disponível
+    ✓ Login retorna JWT e usuário
+    ✗ GET /orders retorna 200
+      ↳  70% — ✓ 1317 / ✗ 560
+    ✗ GET /orders retorna o conteúdo esperado
+      ↳  70% — ✓ 1317 / ✗ 560
+
+    CUSTOM
+    above_400ms....................: 0.00%  0 out of 1877
+    responses_503..................: 560    18.790124/s
+
+    HTTP
+    http_req_duration..............: avg=50.81ms min=542.78µs med=50.85ms max=55.95ms p(90)=51.49ms p(95)=51.71ms
+      { expected_response:true }...: avg=50.75ms min=542.78µs med=50.82ms max=55.95ms p(90)=51.44ms p(95)=51.65ms
+      { name:GET /orders }.........: avg=50.86ms min=49.62ms  med=50.85ms max=55.95ms p(90)=51.49ms p(95)=51.71ms
+    http_req_failed................: 29.80% 560 out of 1879
+      { name:GET /orders }.........: 29.83% 560 out of 1877
+    http_reqs......................: 1879   63.047576/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=51.2ms  min=49.85ms  med=51.15ms max=62ms    p(90)=51.94ms p(95)=52.25ms
+    iterations.....................: 1877   62.980468/s
+    vus............................: 1      min=1           max=4  
+    vus_max........................: 225    min=225         max=225
+
+    NETWORK
+    data_received..................: 498 kB 17 kB/s
+    data_sent......................: 456 kB 15 kB/s
+
+
+
+time="2026-11-30T08:16:10-03:00" level=error msg="thresholds on metrics 'checks{name:GET /orders}, http_req_failed{name:GET /orders}' have been crossed"

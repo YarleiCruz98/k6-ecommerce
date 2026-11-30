@@ -1,0 +1,88 @@
+
+
+  █ THRESHOLDS 
+
+    checks{name:GET /auth/me}
+    ✓ 'rate>0.99' rate=100.00%
+
+    checks{name:GET /products}
+    ✓ 'rate>0.99' rate=100.00%
+
+    checks{name:GET /search/products}
+    ✓ 'rate>0.99' rate=100.00%
+
+    checks{name:POST /auth/register}
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:GET /auth/me}
+    ✓ 'p(95)<=400' p(95)=1.54ms
+
+    http_req_duration{name:GET /products}
+    ✓ 'p(95)<=400' p(95)=51.6ms
+
+    http_req_duration{name:GET /search/products}
+    ✓ 'p(95)<=400' p(95)=51.83ms
+
+    http_req_duration{name:POST /auth/register}
+    ✓ 'p(95)<=400' p(95)=25.77ms
+
+    http_req_failed{name:GET /auth/me}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:GET /products}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:GET /search/products}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:POST /auth/register}
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 234     9.326699/s
+    checks_succeeded...: 100.00% 234 out of 234
+    checks_failed......: 0.00%   0 out of 234
+
+    ✓ API disponível
+    ✓ Login retorna JWT e usuário
+    ✓ POST /auth/register retorna 201
+    ✓ POST /auth/register retorna o conteúdo esperado
+    ✓ GET /auth/me retorna 200
+    ✓ GET /auth/me retorna o conteúdo esperado
+    ✓ GET /products retorna 200
+    ✓ GET /products retorna o conteúdo esperado
+    ✓ GET /search/products retorna 200
+    ✓ GET /search/products retorna o conteúdo esperado
+
+    CUSTOM
+    above_400ms.......................: 0.00%  0 out of 116
+    responses_503.....................: 0      0/s
+
+    HTTP
+    http_req_duration.................: avg=30.79ms min=933.66µs med=28.21ms max=52.76ms p(90)=51.57ms p(95)=51.76ms
+      { expected_response:true }......: avg=30.79ms min=933.66µs med=28.21ms max=52.76ms p(90)=51.57ms p(95)=51.76ms
+      { name:GET /auth/me }...........: avg=1.24ms  min=933.66µs med=1.16ms  max=3.03ms  p(90)=1.45ms  p(95)=1.54ms 
+      { name:GET /products }..........: avg=51.12ms min=49.94ms  med=51.07ms max=52.76ms p(90)=51.38ms p(95)=51.6ms 
+      { name:GET /search/products }...: avg=51.42ms min=50.28ms  med=51.51ms max=52.22ms p(90)=51.81ms p(95)=51.83ms
+      { name:POST /auth/register }....: avg=21.03ms min=18.33ms  med=20.29ms max=28.67ms p(90)=22.73ms p(95)=25.77ms
+    http_req_failed...................: 0.00%  0 out of 118
+      { name:GET /auth/me }...........: 0.00%  0 out of 29
+      { name:GET /products }..........: 0.00%  0 out of 29
+      { name:GET /search/products }...: 0.00%  0 out of 29
+      { name:POST /auth/register }....: 0.00%  0 out of 29
+    http_reqs.........................: 118    4.703207/s
+
+    EXECUTION
+    iteration_duration................: avg=2.12s   min=2.12s    med=2.12s   max=2.13s   p(90)=2.13s   p(95)=2.13s  
+    iterations........................: 29     1.155873/s
+    vus...............................: 1      min=0        max=3
+    vus_max...........................: 3      min=3        max=3
+
+    NETWORK
+    data_received.....................: 141 kB 5.6 kB/s
+    data_sent.........................: 21 kB  844 B/s
+
+
+

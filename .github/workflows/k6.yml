@@ -1,0 +1,72 @@
+name: K6 eCommerce
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [closed, products, search, orders]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '1.4.0'
+      - name: Preparar API do laboratório
+        run: |
+          git clone https://github.com/tiagotaq/ecommerce_performance_lab_api.git "$RUNNER_TEMP/ecommerce-api"
+          git -C "$RUNNER_TEMP/ecommerce-api" checkout 2aa7a155eaf4d2de665940fcfa5a9d8cfc5e3119
+          npm ci --prefix "$RUNNER_TEMP/ecommerce-api"
+      - name: Executar e validar o resultado
+        env:
+          TARGET_CASE: ${{ matrix.target }}
+          K6_NO_COLOR: 'true'
+        run: |
+          mkdir -p results
+          node "$RUNNER_TEMP/ecommerce-api/src/server.js" > results/api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --fail --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000/status
+
+          args=()
+          expected=0
+          case "$TARGET_CASE" in
+            products) metric='http_req_duration{name:GET /products}' ;;
+            search) metric='http_req_duration{name:GET /search/products}' ;;
+            orders) metric='http_req_failed{name:GET /orders}' ;;
+          esac
+          if [[ "$TARGET_CASE" != closed ]]; then
+            args=(-e MODE=open -e "TARGET=$TARGET_CASE")
+            expected=99
+          fi
+
+          result=0
+          k6 run --quiet "${args[@]}" test/k6/main.js > results/k6.log 2>&1 || result=$?
+          cat results/k6.log
+          [[ "$result" == "$expected" ]]
+          if [[ "$TARGET_CASE" != closed ]]; then
+            failures=$(sed -n "s/.*thresholds on metrics '\(.*\)' have been crossed.*/\1/p" results/k6.log)
+            case "$TARGET_CASE" in
+              orders)
+                [[ "$failures" == "$metric, checks{name:GET /orders}" ||
+                   "$failures" == "checks{name:GET /orders}, $metric" ]]
+                ;;
+              *) [[ "$failures" == "$metric" ]] ;;
+            esac
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-${{ matrix.target }}
+          path: results/
